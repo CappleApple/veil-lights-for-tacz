@@ -6,6 +6,8 @@ Instead of faking a flashlight as a simple texture or screen effect, the addon f
 
 Press **L** to toggle your weapon light.
 
+See the [changelog](CHANGELOG.md) for release changes.
+
 ## Requirements
 
 Client:
@@ -14,7 +16,7 @@ Client:
 - NeoForge
 - TaCZ
 - Veil
-- Veil Volume Lights
+- Veil Volume Lights 1.0.1 or later
 
 Installing this addon on a dedicated server is optional, but recommended for multiplayer. The server copy handles synchronized flashlight state and datapack-defined attachment profiles. TaCZ and Veil themselves do not need to be installed server-side for that synchronization.
 
@@ -139,9 +141,9 @@ The library supplies point, spot, and area lights; this addon currently uses spo
 
 ## Target versions
 
-The current integration targets the MUKSC TaCZ NeoForge 1.21.1 port (`1.1.8-hotfix-r6`) and Veil 4.4.1.
+The addon handles both the MUKSC NeoForge port (`1.1.8-hotfix-r6`) and official TaCZ 1.2.0 on Minecraft 1.21.1. Official TaCZ passes a render buffer to first-person attachments and uses baked attachment models in third person. Both paths use the same attachment profiles and flashlight toggle.
 
-TaCZ does not currently expose a flashlight-state API in that port, which is why this addon owns the **L** toggle. If TaCZ exposes one later, the compatibility layer can use it without changing the lighting library.
+If the log reports `unexpected BUFFER` for `veil:light/spot`, update both this addon and Veil Volume Lights. Version 1.0.1 of the library enables the GLSL extensions its light shaders use and allocates matching depth buffers before Veil starts rendering.
 
 ## Building from source
 

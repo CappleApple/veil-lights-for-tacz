@@ -58,9 +58,33 @@ neoForge {
     }
 }
 
+// TaCZ ships its baked model API and the API's animation dependency as nested
+// JARs. Compile against those exact copies. NeoForge loads them from TaCZ at runtime.
+configurations {
+    taczCompileArtifact {
+        canBeConsumed = false
+        transitive = false
+    }
+    compileOnly.extendsFrom(taczCompileArtifact)
+}
+
+def taczCompileLibDir = layout.buildDirectory.dir('taczCompileLibraries')
+def extractTaczCompileLibraries = tasks.register('extractTaczCompileLibraries', Sync) {
+    inputs.files(configurations.taczCompileArtifact)
+    from {
+        def tacz = zipTree(configurations.taczCompileArtifact.singleFile)
+        def sbm = tacz.matching { include 'META-INF/jarjar/simplebedrockmodel-*.jar' }.singleFile
+        def mae = zipTree(sbm).matching { include 'META-INF/jarjar/mae-*.jar' }.singleFile
+        [sbm, mae]
+    }
+    into taczCompileLibDir
+}
+
 dependencies {
     implementation project(':veil-volume-lights')
-    implementation "maven.modrinth:tacz-1.21.1:${tacz_version}"
+    taczCompileArtifact "maven.modrinth:timeless-and-classics-zero:${tacz_build_version}"
+    compileOnly files(fileTree(taczCompileLibDir) { include '*.jar' }).builtBy(extractTaczCompileLibraries)
+    runtimeOnly providers.gradleProperty('taczRuntime').getOrElse("maven.modrinth:timeless-and-classics-zero:${tacz_build_version}")
     implementation "foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}"
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
@@ -70,7 +94,7 @@ dependencies {
 tasks.named('processResources', ProcessResources).configure {
     def properties = [
         minecraft_version: minecraft_version,
-        neoforge_version: neoforge_version,
+        neoforge_version: neoforge_min_version,
         mod_id: mod_id,
         mod_name: mod_name,
         mod_version: mod_version,
@@ -78,7 +102,7 @@ tasks.named('processResources', ProcessResources).configure {
         mod_license: mod_license,
         mod_description: mod_description,
         tacz_version: tacz_version,
-        veil_version: veil_version,
+        veil_version: veil_min_version,
         library_mod_id: library_mod_id,
         library_mod_version: library_mod_version
     ]

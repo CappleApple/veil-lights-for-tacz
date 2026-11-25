@@ -60,6 +60,28 @@ public final class TaczRenderContext {
         }
     }
 
+    /** Select a marker for a baked external mesh, which skips Bedrock part traversal. */
+    static String selectExternalEmitter(Iterable<String> names) {
+        Context context = current();
+        if (context == null || context.owner == null || context.submitted
+                || (context.profile == null && !context.allowAutomatic)) {
+            return null;
+        }
+        if (context.profile != null) {
+            String configured = context.profile.emitterBone();
+            if (configured != null && !configured.isBlank()) {
+                return configured;
+            }
+        }
+        for (String name : names) {
+            if (name != null && (context.profile != null
+                    || context.allowAutomatic && AUTOMATIC_EMITTER.matcher(name).matches())) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     public static void capturePart(String boneName, Matrix4f matrix) {
         if (boneName == null) {
             return;

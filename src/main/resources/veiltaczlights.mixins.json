@@ -6,6 +6,7 @@
   "client": [
     "BedrockAttachmentModelMixin",
     "BedrockPartMixin",
+    "ExternalGunEffectsMixin",
     "DynamicBufferStencilMixin"
   ],
   "injectors": {
