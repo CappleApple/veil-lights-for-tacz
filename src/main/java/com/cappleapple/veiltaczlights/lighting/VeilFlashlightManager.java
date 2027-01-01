@@ -2,11 +2,14 @@ package com.cappleapple.veiltaczlights.lighting;
 
 import com.cappleapple.veiltaczlights.VeilTaczLights;
 import com.cappleapple.veiltaczlights.config.ClientConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
@@ -52,7 +55,14 @@ public final class VeilFlashlightManager {
         }
 
         Camera camera = minecraft.gameRenderer.getMainCamera();
-        Vector3f cameraRelative = renderedTransform.transformPosition(new Vector3f());
+        // Iris also draws the local player's body for shadows in first person.
+        // That pass must not replace the hand pose or create a second flare.
+        if (!firstPerson && owner == camera.getEntity() && !camera.isDetached()) {
+            return;
+        }
+        Matrix4fc emitter = cameraRelativePose(renderedTransform, firstPerson,
+                RenderSystem.getModelViewMatrix(), camera.rotation());
+        Vector3f cameraRelative = emitter.transformPosition(new Vector3f());
         Vector3f position = cameraRelative.add(
                 (float) camera.getPosition().x,
                 (float) camera.getPosition().y,
@@ -69,8 +79,8 @@ public final class VeilFlashlightManager {
             }
         }
 
-        Vector3f forward = renderedTransform.transformDirection(new Vector3f(0.0F, 0.0F, -1.0F));
-        Vector3f up = renderedTransform.transformDirection(new Vector3f(0.0F, 1.0F, 0.0F));
+        Vector3f forward = emitter.transformDirection(new Vector3f(0.0F, 0.0F, -1.0F));
+        Vector3f up = emitter.transformDirection(new Vector3f(0.0F, 1.0F, 0.0F));
         if (forward.lengthSquared() < 1.0E-6F || up.lengthSquared() < 1.0E-6F) {
             return;
         }
@@ -91,6 +101,17 @@ public final class VeilFlashlightManager {
                 owner.getUUID(), gunId, attachmentId, profile,
                 new Vector3f(position), new Vector3f(forward), new Vector3f(up), boneName
         ));
+    }
+
+    static Matrix4fc cameraRelativePose(Matrix4fc renderedTransform, boolean firstPerson,
+                                       Matrix4fc modelView, Quaternionfc cameraRotation) {
+        if (!firstPerson) {
+            return renderedTransform;
+        }
+        // The hand renderer can split the view transform between the pose stack and
+        // ModelView. Reconstruct the drawn pose in view space, then rotate it into
+        // world axes. Vanilla's inverse camera rotation cancels in this product.
+        return new Matrix4f().rotation(cameraRotation).mul(modelView).mul(renderedTransform);
     }
 
     public static void endFrame() {

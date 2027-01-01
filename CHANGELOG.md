@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4 - 2027-01-01
+
+### Fixed
+
+- First-person flashlights now follow the weapon as you turn and aim up or down with shaders enabled.
+- Fixed the flashlight disappearing or drifting off its mount with TaCZ:Accel installed.
+- Fixed missing light on walls and floors with Iris installed, including when shader packs are turned off.
+
 ## 1.1.3 - 2026-11-25
 
 ### Fixed

@@ -5,6 +5,7 @@ import com.cappleapple.veiltaczlights.config.FlashlightProfileRegistry;
 import com.cappleapple.veiltaczlights.lighting.VeilFlashlightManager;
 import com.cappleapple.veiltaczlights.lighting.FlashlightFlareRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
+import foundry.veil.Veil;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -49,6 +50,9 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void frameStart(RenderFrameEvent.Pre event) {
             VeilFlashlightManager.beginFrame();
+            if (Veil.IRIS) {
+                IrisSpotlightCompat.beginFrame();
+            }
         }
 
         @SubscribeEvent
